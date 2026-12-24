@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <LocalOpenXml>$(ProgramFiles)\SolidCAM2025\Solidcam\_XmlDoc\SolidCAM_SetupSheet\DocumentFormat.OpenXml.dll</LocalOpenXml>
+    <WebViewDir>$(ProgramFiles)\Microsoft Visual Studio\18\Insiders\Common7\IDE\PrivateAssemblies</WebViewDir>
+    <LocalToolkit>$(ProgramFiles)\Microsoft Visual Studio\18\Insiders\Common7\IDE\Extensions\Microsoft\Copilot\CommunityToolkit.Mvvm.dll</LocalToolkit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DocumentFormat.OpenXml" HintPath="$(LocalOpenXml)" Condition="Exists('$(LocalOpenXml)')" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="2.20.0" Condition="!Exists('$(LocalOpenXml)')" />
+    <Reference Include="Microsoft.Web.WebView2.Wpf" HintPath="$(WebViewDir)\Microsoft.Web.WebView2.Wpf.dll" Condition="Exists('$(WebViewDir)\Microsoft.Web.WebView2.Wpf.dll')" />
+    <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(WebViewDir)\Microsoft.Web.WebView2.Core.dll" Condition="Exists('$(WebViewDir)\Microsoft.Web.WebView2.Wpf.dll')" />
+    <Content Include="$(WebViewDir)\WebView2Loader.dll" Condition="Exists('$(WebViewDir)\Microsoft.Web.WebView2.Wpf.dll')" Link="runtimes\win-x64\native\WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" Condition="!Exists('$(WebViewDir)\Microsoft.Web.WebView2.Wpf.dll')" />
+    <Reference Include="CommunityToolkit.Mvvm" Condition="Exists('$(LocalToolkit)')" HintPath="$(LocalToolkit)" Private="true" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" Condition="!Exists('$(LocalToolkit)')" />
+  </ItemGroup>
+</Project>
