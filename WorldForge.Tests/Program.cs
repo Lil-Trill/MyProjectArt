@@ -69,5 +69,21 @@ internal static class Program
     var navigation=vm.Action.ExecuteAsync("Главная");while(!navigation.IsCompleted){var pump=new DispatcherFrame();app.Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>pump.Continue=false);Dispatcher.PushFrame(pump);}navigation.GetAwaiter().GetResult();window.UpdateLayout();
     if(Environment.GetEnvironmentVariable("WORLDFORGE_SMOKE_EXPORT") is string export){lib.Backup(export).GetAwaiter().GetResult();}
     var image=new RenderTargetBitmap(1240,760,96,96,PixelFormats.Pbgra32);image.Render(window);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));var dir=Path.GetFullPath("artifacts");Directory.CreateDirectory(dir);using var file=File.Create(Path.Combine(dir,"workspace.png"));encoder.Save(file);Check(image.PixelWidth==1240,"Загрузка WPF, шаблонов и отрисовка окна");
+    var preferences = new Preferences { Light = true, Glass = false, Animate = false };
+    preferences.Apply();window.UpdateLayout();
+    Check(window.Background is LinearGradientBrush light && light.GradientStops.All(stop=>stop.Color.A==255)
+        && !WorldForge.Controls.Motion.Enabled && ((SolidColorBrush)app.FindResource("Ink")).Color.R<80,
+        "Светлая тема и отключение стекла и анимаций");
+    var form = new Form("Проверка оформления");
+    var choice = form.Choose("Тема",new[]{"Тёмная","Светлая"},"Светлая");
+    var field = form.Text("Значение","Текст проверки");
+    form.Show();form.UpdateLayout();
+    var textBounds = field.GetRectFromCharacterIndex(0);
+    Check(!textBounds.IsEmpty && textBounds.Top >= 0 && textBounds.Bottom <= field.ActualHeight,"Текст в поле диалога помещается по высоте");
+    choice.IsDropDownOpen=true;form.UpdateLayout();
+    Check(choice.Template.FindName("PART_Popup",choice) is System.Windows.Controls.Primitives.Popup{IsOpen:true}
+        && (string)choice.SelectedItem=="Светлая","Открытие выпадающего списка в оформленном диалоге");
+    choice.IsDropDownOpen=false;form.Close();
+    window.Close();
  }
 }

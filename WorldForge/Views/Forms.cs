@@ -13,7 +13,7 @@ public sealed class Form : Window
     var root=new DockPanel{Margin=new Thickness(25)};
     var header=new TextBlock{Text=title,FontFamily=new("Georgia"),FontSize=26,Margin=new(0,0,0,16)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
     var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
-    var cancel=new Button{Content="Отмена",IsCancel=true};var ok=new Button{Content="Сохранить"};ok.Click+=(_,_)=>DialogResult=true;
+    var cancel=new Button{Content="Отмена",IsCancel=true};var ok=new Button{Content="Сохранить",Style=(Style)FindResource("PrimaryButton")};ok.Click+=(_,_)=>DialogResult=true;
     buttons.Children.Add(cancel);buttons.Children.Add(ok);DockPanel.SetDock(buttons,Dock.Bottom);root.Children.Add(buttons);
     root.Children.Add(new ScrollViewer{Content=fields,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});Content=root;
     InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(()=>DialogResult=true),Key.S,ModifierKeys.Control));
@@ -21,7 +21,7 @@ public sealed class Form : Window
  public TextBox Text(string label,string value="",bool multi=false)
  {
     fields.Children.Add(new TextBlock{Text=label});
-    var box=new TextBox{Text=value,AcceptsReturn=multi,MinHeight=multi?84:30,MaxHeight=multi?290:40,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};fields.Children.Add(box);return box;
+    var box=new TextBox{Text=value,AcceptsReturn=multi,MinHeight=multi?84:38,MaxHeight=multi?290:48,TextWrapping=multi?TextWrapping.Wrap:TextWrapping.NoWrap,VerticalScrollBarVisibility=multi?ScrollBarVisibility.Auto:ScrollBarVisibility.Hidden};fields.Children.Add(box);return box;
  }
  public ComboBox Choose<T>(string label,IEnumerable<T> choices,T current)
  {

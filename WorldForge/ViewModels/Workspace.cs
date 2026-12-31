@@ -22,6 +22,7 @@ public sealed partial class Workspace : ObservableObject
  public Entry? Current=>current.HasValue?index.GetValueOrDefault(current.Value):null;
  public Entry? Selected {get=>selected;set{SetProperty(ref selected,value);OnPropertyChanged(nameof(Inspector));OnPropertyChanged(nameof(HasInspector));}}
  public Entry? Inspector=>Selected??Current;
+ public string ActivePage=>page;
  public string Title=>Query.Length>0?"Результаты поиска":Current?.Name??(page=="Главная"?"Мои вселенные":page);
  public string Crumb=>Current==null?"Библиотека  /  "+page:"Библиотека  /  "+string.Join("  /  ",Ancestors(Current).Reverse().Select(e=>e.Name));
  public string Lead=>Current?.Summary??(page=="Главная"?"Миры вашей библиотеки":"");
@@ -67,7 +68,7 @@ public sealed partial class Workspace : ObservableObject
     "Избранное"=>active.Where(e=>e.Favorite),"Недавние"=>active.OrderByDescending(e=>e.Modified).Take(100),"Документы"=>active.Where(e=>e.Kind==Kind.Document),"Галерея"=>active.Where(e=>Library.IsImage(e.Original)),"Хронология"=>active.Where(e=>e.Kind==Kind.Event).OrderBy(e=>e.StartYear),"Сюжет"=>active.Where(e=>e.Kind==Kind.Scene).OrderBy(e=>Array.IndexOf(Catalog.Stages,e.Stage)).ThenBy(e=>e.Position),"Корзина"=>all.Where(e=>e.Deleted),"Граф связей"=>active.Where(e=>links.Any(l=>l.Source==e.Id||l.Target==e.Id)),_=>active.Where(e=>e.Kind==Kind.World)};
     Items=(page is "Недавние" or "Хронология" or "Сюжет"?result:SortByName?result.OrderBy(e=>e.Position).ThenBy(e=>e.Name):result.OrderByDescending(e=>e.Modified)).ToList();
     Categories=Current==null?[]:active.Where(x=>x.Kind==Kind.Category&&x.ParentId==(Current.Kind is Kind.World or Kind.Category?Current.Id:Current.ParentId)).OrderBy(x=>x.Name).ToList();
-    foreach(var key in new[]{nameof(Items),nameof(Featured),nameof(ShowFeatured),nameof(Categories),nameof(Tree),nameof(Title),nameof(Count),nameof(HasDetail),nameof(HasInspector),nameof(FullText),nameof(Detail),nameof(Crumb),nameof(Lead),nameof(Inspector),nameof(Current)})OnPropertyChanged(key);
+    foreach(var key in new[]{nameof(Items),nameof(Featured),nameof(ShowFeatured),nameof(Categories),nameof(Tree),nameof(ActivePage),nameof(Title),nameof(Count),nameof(HasDetail),nameof(HasInspector),nameof(FullText),nameof(Detail),nameof(Crumb),nameof(Lead),nameof(Inspector),nameof(Current)})OnPropertyChanged(key);
  }
  public bool SortByName{get;set;}=true;
  public void Open(Entry? e){if(e!=null&&!e.Deleted)Navigate("Мои вселенные",e.Id);}

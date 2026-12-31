@@ -22,7 +22,7 @@ public sealed class Poster : FrameworkElement
  {
     double w=ActualWidth,h=ActualHeight;
     if(w<=0||h<=0)return;
-    dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h),8,8));
+    dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h),12,12));
     if(bitmap!=null){double s=Math.Max(w/bitmap.PixelWidth,h/bitmap.PixelHeight)*Math.Clamp(Entry?.CropZoom??1,1,4);dc.DrawImage(bitmap,new Rect((w-bitmap.PixelWidth*s)*Math.Clamp(Entry?.CropX??.5,0,1),(h-bitmap.PixelHeight*s)*Math.Clamp(Entry?.CropY??.5,0,1),bitmap.PixelWidth*s,bitmap.PixelHeight*s));dc.Pop();return;}
     var rand=new Random(Entry?.Id.GetHashCode()??17);
     string[][] inks=[["#34494E","#AC9976","#546A68","#253B41","#172A32"],["#373348","#C59E82","#736776","#4B475D","#302F43"],["#314254","#BBBAA0","#677C84","#3B5365","#233548"]];

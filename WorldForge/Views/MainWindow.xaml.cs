@@ -7,15 +7,24 @@ namespace WorldForge.Views;
 public partial class MainWindow:Window
 {
  private readonly Workspace vm;private int layout;
- public MainWindow(Workspace vm){InitializeComponent();this.vm=vm;DataContext=vm;vm.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(vm.Title)&&TryFindResource("Animate") is true)Tiles.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.72,1,TimeSpan.FromMilliseconds(180)));};PreviewKeyDown+=Keys;Activated+=async(_,_)=>await vm.Run(vm.SyncFiles);}
+ public MainWindow(Workspace vm)
+ {
+    InitializeComponent();
+    this.vm=vm;
+    DataContext=vm;
+    vm.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(vm.Title))Controls.Motion.Reveal(Tiles);};
+    InspectorPanel.IsVisibleChanged+=(_,_)=>{if(InspectorPanel.IsVisible)Controls.Motion.Reveal(InspectorPanel);};
+    PreviewKeyDown+=Keys;
+    Activated+=async(_,_)=>await vm.Run(vm.SyncFiles);
+ }
  private void CreateClick(object sender,RoutedEventArgs args)
  {
     var menu=new ContextMenu{PlacementTarget=Create,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
     foreach(var label in new[]{"Новая вселенная","Категория","Карточка","Альбом","Эпоха","Событие","Произведение","Сюжетная арка","Глава","Сцена","Заметка","Раздел"})menu.Items.Add(new MenuItem{Header=label,Command=vm.Action,CommandParameter=label});
     menu.IsOpen=true;
  }
- private void ToggleNav(object sender,RoutedEventArgs args)=>Nav.Visibility=Nav.IsVisible?Visibility.Collapsed:Visibility.Visible;
- private void ToggleList(object sender,RoutedEventArgs args){layout=(layout+1)%3;Tiles.ItemsPanel=new ItemsPanelTemplate(new FrameworkElementFactory(layout switch{1=>typeof(StackPanel),2=>typeof(Controls.MasonryPanel),_=>typeof(WrapPanel)}));}
+ private void ToggleNav(object sender,RoutedEventArgs args){Nav.Visibility=Nav.IsVisible?Visibility.Collapsed:Visibility.Visible;if(Nav.IsVisible)Controls.Motion.Reveal(Nav);}
+ private void ToggleList(object sender,RoutedEventArgs args){layout=(layout+1)%3;Tiles.ItemsPanel=new ItemsPanelTemplate(new FrameworkElementFactory(layout switch{1=>typeof(StackPanel),2=>typeof(Controls.MasonryPanel),_=>typeof(WrapPanel)}));Controls.Motion.Reveal(Tiles);}
  private void OpenCategory(object sender,RoutedEventArgs args)=>vm.Open((((FrameworkElement)sender).DataContext as CategoryBranch)?.Record);
  private void OpenTile(object sender,MouseButtonEventArgs args)=>vm.Open(vm.Selected);
  private Point dragStart;private Entry? dragging;

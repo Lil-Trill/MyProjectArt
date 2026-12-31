@@ -11,7 +11,7 @@ public sealed class DocumentEditor:Window
  {
     Style=(Style)FindResource(typeof(Window));Title=title;Width=800;Height=690;Owner=Application.Current.MainWindow;WindowStartupLocation=WindowStartupLocation.CenterOwner;
     var panel=new DockPanel{Margin=new(20)};var bar=new DockPanel();DockPanel.SetDock(bar,Dock.Bottom);panel.Children.Add(bar);
-    var save=new Button{Content="Сохранить"};save.Click+=(_,_)=>DialogResult=true;DockPanel.SetDock(save,Dock.Right);bar.Children.Add(save);
+    var save=new Button{Content="Сохранить",Style=(Style)FindResource("PrimaryButton")};save.Click+=(_,_)=>DialogResult=true;DockPanel.SetDock(save,Dock.Right);bar.Children.Add(save);
     var cancel=new Button{Content="Отмена",IsCancel=true};DockPanel.SetDock(cancel,Dock.Right);bar.Children.Add(cancel);var status=new TextBlock{VerticalAlignment=VerticalAlignment.Center};bar.Children.Add(status);
     panel.Children.Add(editor);Content=panel;editor.Text=text;var last=text;
     var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(Math.Max(1,seconds))};bool writing=false;
